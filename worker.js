@@ -49,6 +49,16 @@ chrome.runtime.onMessage.addListener((m,sender,reply)=>{
  if(!popup&&fromTab==null)return;
  queue(async()=>{
   if(m.type==="settings"&&popup){const cfg={...defaults};for(const k of Object.keys(defaults))if(typeof m.settings?.[k]==="boolean")cfg[k]=m.settings[k];await apply(cfg);await L.set({settings:cfg});return {settings:cfg};}
+  if(m.type==="native-skip"&&fromTab!=null&&sender.frameId===0){
+   const cfg=await settings();if(!cfg.nativeSkip)return {status:"disabled"};
+   let status;
+   try{
+    const result=await chrome.scripting.executeScript({target:{tabId:fromTab,frameIds:[0]},world:"MAIN",func:Lab.nativeSkipPlayer,args:[]});
+    status=result[0]?.result||"no-result";
+   }catch{status="injection-failed";}
+   if(cfg.observe){const s=await state();log(s,fromTab,"action",{detail:"native skip "+status});await save(s);}
+   return {status};
+  }
   if(m.type==="get"&&popup)return {settings:await settings(),logs:(await state()).logs};
   if(m.type==="clear"&&popup){const s=await state();s.logs=[];await save(s);return {};}
   if(m.type==="hello"&&fromTab!=null){const s=await state();return {settings:await settings(),until:s.tabs[fromTab]?.lease||0};}

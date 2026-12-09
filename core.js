@@ -1,4 +1,4 @@
-globalThis.Lab={defaults:{"observe":true,"dom":true,"network":false,"skip":false,"mute":false,"speed":false,"seek":false,"tracking":false,"media":false},classify:function classify(raw){
+globalThis.Lab={defaults:{"observe":true,"dom":true,"network":false,"skip":false,"nativeSkip":false,"mute":false,"speed":false,"seek":false,"tracking":false,"media":false},classify:function classify(raw){
  const u=new URL(raw),p=u.searchParams,path=u.pathname.split("/").pop();
  const id=k=>{const x=p.get(k);return x&&/^[A-Za-z0-9_-]{8,40}$/.test(x)?x:null};
  const ad=p.get("el")==="adunit"||p.get("pltype")==="adhost";
@@ -15,4 +15,12 @@ Lab.nextSkip = function nextSkip(previous,button,now){
  const s=previous.button===button?previous:{button,attempts:0,last:0};
  if(s.attempts>=8||(s.attempts&&now-s.last<1000))return {...s,action:null};
  return {...s,attempts:s.attempts+1,last:now,action:s.attempts%2===0?"click":"sequence"};
+};
+
+Lab.nativeSkipPlayer = function nativeSkipPlayer(p){
+ if(p===undefined)p=document.querySelector('#movie_player');
+ if(!p)return "no-player";
+ if(!p.classList.contains("ad-showing")&&!p.classList.contains("ad-interrupting"))return "not-ad";
+ if(typeof p.skipAd!=="function")return "unavailable";
+ try{p.skipAd();return "called";}catch{return "exception";}
 };
