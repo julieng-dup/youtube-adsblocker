@@ -25,7 +25,9 @@ Lab.nativeSkipPlayer = function nativeSkipPlayer(p){
  try{p.skipAd();return "called";}catch{return "exception";}
 };
 
-Lab.newAdMedia = function newAdMedia(prev,next){
- if(!prev||!next||!next.ad||!prev.ad)return false;
- return next.src!==prev.src || (Number.isFinite(prev.duration)&&Number.isFinite(next.duration)&&Math.abs(prev.duration-next.duration)>0.5) || (prev.time>2&&next.time<0.7&&prev.time>next.time+1.5&&!next.seeking);
+Lab.confirmedRestart = function confirmedRestart(prev,next){
+ return !!(prev&&next&&prev.ad&&next.ad&&!prev.seeking&&!next.seeking&&Number.isFinite(prev.duration)&&prev.duration>2&&prev.time>=prev.duration-0.5&&next.time>=0&&next.time<0.7&&next.ready>=2);
+};
+Lab.skipLabel = function skipLabel(label){
+ return /^(?:ignorer(?: (?:la publicité|l['’]annonce|les annonces|les publicités))?|passer (?:la publicité|l['’]annonce)|skip(?: ads?| advertisement| video)?)(?:\s+\d+)?$/i.test(label.trim().replace(/\s+/g," "));
 };
