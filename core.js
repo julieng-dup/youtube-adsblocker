@@ -24,3 +24,8 @@ Lab.nativeSkipPlayer = function nativeSkipPlayer(p){
  if(typeof p.skipAd!=="function")return "unavailable";
  try{p.skipAd();return "called";}catch{return "exception";}
 };
+
+Lab.newAdMedia = function newAdMedia(prev,next){
+ if(!prev||!next||!next.ad||!prev.ad)return false;
+ return next.src!==prev.src || (Number.isFinite(prev.duration)&&Number.isFinite(next.duration)&&Math.abs(prev.duration-next.duration)>0.5) || (prev.time>2&&next.time<0.7&&prev.time>next.time+1.5&&!next.seeking);
+};

@@ -1,5 +1,5 @@
 (()=>{
- let cfg={...Lab.defaults},until=0,lastDom=false,active=false,lastURL=location.href,video=null,baseline={},skipState={},lastSeek=0,lastError=0,nativeState={button:null,first:0,last:0,attempts:0},nativePending=false;
+ let cfg={...Lab.defaults},until=0,lastDom=false,active=false,lastURL=location.href,video=null,baseline={},skipState={},lastSeek=0,lastError=0,nativeState={button:null,first:0,last:0,attempts:0},nativePending=false,mediaSnapshot=null,ticking=false,scheduled=false;
  const send=(type,extra={})=>chrome.runtime.sendMessage({type,...extra}).catch(()=>null);
  const event=(event,detail)=>{if(cfg.observe)send("event",{event,detail});};
  const selectors=[".ytp-skip-ad-button",".ytp-skip-ad-button-modern",".ytp-ad-skip-button",".ytp-ad-skip-button-modern",".ytp-ad-skip-button-container button",".ytp-ad-skip-button-slot button",".ytp-ad-skip-button-icon-modern",".videoAdUiSkipButton"];
@@ -35,12 +35,34 @@
  }
  function restore(k){if(!video||!(k in baseline))return;const {before,applied}=baseline[k];if(video[k]===applied)video[k]=before;delete baseline[k];}
  function enforce(k,value){if(!video)return;if(!(k in baseline)){baseline[k]={before:video[k],applied:value};event("action",k+" on");}if(video[k]!==value)video[k]=value;}
+ function resetAd(reason){
+  lastSeek=0;skipState={};nativeState={button:null,first:0,last:0,attempts:0};
+  if(reason)event("action","ad media reset "+reason);
+ }
+ function scheduleTick(){if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;safeTick();});}
+ function mediaEvent(e){
+  if(e.target!==video)return;
+  const p=document.querySelector("#movie_player");
+  const ad=!!p&&(p.classList.contains("ad-showing")||p.classList.contains("ad-interrupting"));
+  if(ad&&(e.type==="loadedmetadata"||e.type==="emptied")){mediaSnapshot=null;resetAd(e.type);}
+  scheduleTick();
+ }
+ const mediaEvents=["loadedmetadata","durationchange","emptied","playing","seeked","ended"];
  function tick(){
-  if(location.href!==lastURL){lastURL=location.href;until=0;send("reset");event("navigation","SPA");lastSeek=0;skipState={};nativeState={button:null,first:0,last:0,attempts:0};}
+  if(location.href!==lastURL){lastURL=location.href;until=0;send("reset");event("navigation","SPA");mediaSnapshot=null;resetAd();}
   const p=document.querySelector("#movie_player"),v=p?.querySelector("video.html5-main-video")||p?.querySelector("video")||null;
-  if(video!==v){restore("muted");restore("playbackRate");video=v;lastSeek=0;skipState={};}
+  if(video!==v){
+   if(video)for(const type of mediaEvents)video.removeEventListener(type,mediaEvent);
+   restore("muted");restore("playbackRate");video=v;mediaSnapshot=null;resetAd();
+   if(video)for(const type of mediaEvents)video.addEventListener(type,mediaEvent);
+  }
   const dom=!!p&&(p.classList.contains("ad-showing")||p.classList.contains("ad-interrupting"));
-  if(dom!==lastDom){lastDom=dom;event("dom",dom?"ad start":"ad end");}
+  if(dom!==lastDom){lastDom=dom;mediaSnapshot=null;resetAd();event("dom",dom?"ad start":"ad end");}
+  if(video){
+   const snapshot={ad:dom,src:video.currentSrc,duration:video.duration,time:video.currentTime,seeking:video.seeking};
+   if(Lab.newAdMedia(mediaSnapshot,snapshot))resetAd("transition");
+   mediaSnapshot=snapshot;
+  }
   const signal=(cfg.dom&&dom)||(cfg.network&&Date.now()<until);
   if(signal!==active){active=signal;event("action",signal?"detected":"released");if(!signal){lastSeek=0;}}
   // A visible skip control is itself a signal, including on an end card
@@ -65,11 +87,11 @@
     send("native-skip").finally(()=>{nativePending=false;});
    }
   }else nativeState={button:null,first:0,last:0,attempts:0};
-  if(signal&&cfg.seek&&!exiting&&video&&Number.isFinite(video.duration)&&video.duration>0.5&&Date.now()-lastSeek>1500){
+  if(signal&&cfg.seek&&!exiting&&video&&!video.seeking&&video.readyState>=1&&Number.isFinite(video.duration)&&video.duration>0.5&&Date.now()-lastSeek>=500){
     lastSeek=Date.now();try{const target=video.duration-0.1;if(video.currentTime<target-0.2){video.currentTime=target;event("action","seek near end");}}catch{}
   }
  }
- function safeTick(){try{tick();}catch(e){if(Date.now()-lastError>5000){lastError=Date.now();event("action","error "+String(e));}}}
+ function safeTick(){if(ticking)return;ticking=true;try{tick();}catch(e){if(Date.now()-lastError>5000){lastError=Date.now();event("action","error "+String(e));}}finally{ticking=false;}}
  chrome.runtime.onMessage.addListener(m=>{if(m.type==="network"&&cfg.network){until=m.until;safeTick();}});
  chrome.storage.onChanged.addListener((c,area)=>{if(area==="local"&&c.settings){cfg={...Lab.defaults,...c.settings.newValue};if(!cfg.network)until=0;safeTick();}});
  send("hello").then(r=>{if(r?.settings)cfg=r.settings;if(r?.until)until=r.until;safeTick();});

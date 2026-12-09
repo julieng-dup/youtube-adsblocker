@@ -1,4 +1,4 @@
-# YouTube Adsblocker Lab — v0.1.2
+# YouTube Adsblocker Lab — v0.1.3
 
 Extension expérimentale Chrome / Edge, Manifest V3, sans dépendance ni serveur.
 
@@ -34,3 +34,6 @@ Le bouton Ignorer est recherché même après disparition de la classe ad-showin
 
 ## v0.1.2 — sortie directe
 Option indépendante désactivée par défaut : lorsque le bouton Ignorer est visible et que le lecteur est en mode publicitaire, tente son API interne skipAd() dans le monde MAIN. Maximum 3 appels espacés de 1,5 s par bouton ; si le clic automatique est aussi activé, attend 1,2 s avant le premier appel. Aucun appel si l'API est absente. Le journal indique le résultat et l'état vidéo avant tentative. La permission scripting est nécessaire. API non documentée et résultat non garanti. Le journal de test montre aussi des videoplayback sans CPN exploitable : blocage CPN laissé expérimental.
+
+## v0.1.3 — publicités enchaînées
+Réinitialisation des compteurs lors d'un changement de média publicitaire (source, durée, retour au début), même si ad-showing reste actif. Réaction sur événements média loadedmetadata, emptied, durationchange, playing, seeked, ended ; délai minimal de nouvelle tentative de saut réduit de 1500 à 500 ms. Le sondage de secours reste à 400 ms. Les sauts sont suspendus pendant un seek et lorsqu'un bouton Ignorer est visible avec une méthode de sortie activée. La latence de chargement côté YouTube ne peut pas être supprimée par ces changements. Configuration validée par l'utilisateur en v0.1.2 : saut en fin + clic automatique.
