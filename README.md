@@ -1,4 +1,4 @@
-# YouTube Adsblocker Lab — v0.1.0
+# YouTube Adsblocker Lab — v0.1.1
 
 Extension expérimentale Chrome / Edge, Manifest V3, sans dépendance ni serveur.
 
@@ -28,3 +28,6 @@ Les tests unitaires couvrent la classification, la relation CPN/hôte et les rè
 ## Références
 https://developer.chrome.com/docs/extensions/reference/api/webRequest
 https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest
+
+## v0.1.1 — sortie de publicité
+Le bouton Ignorer est recherché même après disparition de la classe ad-showing, dans le lecteur uniquement. Sélecteurs alternatifs, vérification de visibilité et libellés français/anglais dans les conteneurs publicitaires. Jusqu’à 8 tentatives espacées d’au moins une seconde par bouton, alternant clic et séquence de souris synthétique. Le saut temporel est suspendu et la vitesse initiale restaurée lorsque la sortie automatique est disponible. Un clic synthétique peut toujours être refusé par YouTube. Les traceurs et le blocage CPN restent inchangés.

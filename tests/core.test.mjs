@@ -21,3 +21,4 @@ assert.throws(()=>mediaRule(100,42,"foo.*"));
 assert.equal(Object.keys(defaults).filter(k=>defaults[k]).length,2);
 assert.equal(trackingRules.length,4);
 console.log("17 assertions OK");
+const first={},second={};let retry=Lab.nextSkip({},first,100);assert.equal(retry.action,'click');retry=Lab.nextSkip(retry,first,500);assert.equal(retry.action,null);retry=Lab.nextSkip(retry,first,1100);assert.equal(retry.action,'sequence');for(let i=2;i<8;i++)retry=Lab.nextSkip(retry,first,100+i*1000);assert.equal(retry.attempts,8);assert.equal(Lab.nextSkip(retry,first,10000).action,null);assert.equal(Lab.nextSkip(retry,second,10001).action,'click');assert.equal(Lab.nextSkip(retry,null,10002).attempts,0);console.log('Retry tests OK');

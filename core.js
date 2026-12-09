@@ -9,3 +9,10 @@ globalThis.Lab={defaults:{"observe":true,"dom":true,"network":false,"skip":false
  if(!/^[A-Za-z0-9_-]{8,40}$/.test(cpn))throw Error("Invalid CPN");
  return {id,priority:1,action:{type:"block"},condition:{tabIds:[tab],requestDomains:["googlevideo.com"],regexFilter:"[?&]cpn="+cpn+"(&|$)",isUrlFilterCaseSensitive:true,resourceTypes:["media","xmlhttprequest","other"]}};
 },trackingRules:[{"id":1,"priority":1,"action":{"type":"block"},"condition":{"initiatorDomains":["youtube.com"],"requestDomains":["youtube.com","google.com","doubleclick.net","googleadservices.com","googlesyndication.com"],"regexFilter":"/adview[?]","resourceTypes":["xmlhttprequest","ping","image","other","sub_frame"]}},{"id":2,"priority":1,"action":{"type":"block"},"condition":{"initiatorDomains":["youtube.com"],"requestDomains":["youtube.com","google.com","doubleclick.net","googleadservices.com","googlesyndication.com"],"regexFilter":"/adinteraction[?]","resourceTypes":["xmlhttprequest","ping","image","other","sub_frame"]}},{"id":3,"priority":1,"action":{"type":"block"},"condition":{"initiatorDomains":["youtube.com"],"requestDomains":["youtube.com","google.com","doubleclick.net","googleadservices.com","googlesyndication.com"],"regexFilter":"/activeview[?]","resourceTypes":["xmlhttprequest","ping","image","other","sub_frame"]}},{"id":4,"priority":1,"action":{"type":"block"},"condition":{"initiatorDomains":["youtube.com"],"requestDomains":["youtube.com","google.com","doubleclick.net","googleadservices.com","googlesyndication.com"],"regexFilter":"/activeview_ext[?]","resourceTypes":["xmlhttprequest","ping","image","other","sub_frame"]}}],hosts:["*://*.youtube.com/*","*://*.googlevideo.com/*","*://*.doubleclick.net/*","*://*.google.com/*","*://*.googleadservices.com/*","*://*.googlesyndication.com/*"]};
+
+Lab.nextSkip = function nextSkip(previous,button,now){
+ if(!button)return {button:null,attempts:0,last:0,action:null};
+ const s=previous.button===button?previous:{button,attempts:0,last:0};
+ if(s.attempts>=8||(s.attempts&&now-s.last<1000))return {...s,action:null};
+ return {...s,attempts:s.attempts+1,last:now,action:s.attempts%2===0?"click":"sequence"};
+};
