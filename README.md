@@ -1,2 +1,30 @@
-# YouTube Adsblocker Lab
-Extension Chrome/Edge expérimentale.
+# YouTube Adsblocker Lab — v0.1.0
+
+Extension expérimentale Chrome / Edge, Manifest V3, sans dépendance ni serveur.
+
+## Installation
+Télécharger le ZIP de main, extraire, ouvrir chrome://extensions (ou edge://extensions), activer le mode développeur, puis Charger l'extension non empaquetée en sélectionnant la racine contenant manifest.json. Recharger YouTube. Désactiver les autres bloqueurs pour un test isolé.
+
+## Méthodes indépendantes
+- Observation seule par défaut : journal réseau et transitions DOM, aucune action de blocage.
+- Détecteurs DOM et réseau activables séparément. Le réseau utilise un bail de 12 secondes renouvelable après des signaux forts ; il peut être décalé par rapport à l'affichage réel.
+- Actions lecteur : clic sur bouton Ignorer visible, sourdine, vitesse ×16, saut en fin (risqué). Pour tester isolément, choisir un détecteur et une action.
+- Blocage DNR des traceurs : adview, adinteraction, activeview, activeview_ext. Ce n'est pas nécessairement un blocage de la publicité.
+- Blocage DNR du flux : association explicite el=adunit (ou pltype=adhost), cpn et host_cpn distincts ; règle de session limitée à l'onglet et à ce CPN, sans bloquer googlevideo.com globalement. Maximum 16 règles par onglet. Si un CPN est ensuite identifié comme hôte, sa règle est retirée. Désactiver cette méthode pour supprimer ses règles. Une requête déjà partie n'est pas bloquée rétroactivement.
+
+## Protocole
+1. Observer une publicité complète avec toutes les actions désactivées. Exporter le JSON.
+2. Tester DOM + Ignorer, puis DOM + sourdine, puis DOM + accélération, séparément.
+3. Désactiver DOM et activer réseau ; tester une action à la fois. Attention au bail de 12 secondes et aux faux positifs.
+4. Tester traceurs et flux CPN séparément, sans action lecteur. En cas de blocage de lecture, désactiver la méthode puis recharger.
+5. Exporter le JSON après chaque scénario. Les événements blocked sont disponibles en mode extension non empaquetée via onRuleMatchedDebug.
+
+Journal de 1000 événements maximum, en mémoire de session (pas de corps de requête, cookie, URL complète, titre ou identifiant de vidéo). CPN pseudonymisés dans l'export, originaux conservés localement en mémoire de session pour la corrélation. Aucune transmission externe. Les alias sont propres à chaque onglet/navigation. Le journal peut être vidé via le popup. La détection DOM utilise un sondage toutes les 400 ms.
+
+## Tests
+node tests/core.test.mjs
+Les tests unitaires couvrent la classification, la relation CPN/hôte et les règles. Le comportement sur YouTube en conditions réelles doit être testé dans Chrome/Edge. Les endpoints et classes DOM ne sont pas des API publiques stables.
+
+## Références
+https://developer.chrome.com/docs/extensions/reference/api/webRequest
+https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest
