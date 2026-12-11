@@ -1,4 +1,4 @@
-# Ads Lab Android — POC 0.1.0
+# Ads Lab Android — POC 0.2.0
 
 Application auxiliaire pour YouTube officiel, sans root ni modification de l'APK YouTube. Aucun accès Internet déclaré. Branche isolée android-poc ; extension Chrome inchangée.
 
@@ -16,5 +16,9 @@ Le filtre de paquet est com.google.android.youtube, et la fenêtre active est co
 
 ## Compilation
 JDK 17, Gradle 8.9, Android SDK 35. Depuis android : gradle assembleDebug.
-Le workflow exécute aussi 14 tests purs Java, construit et vérifie la signature de l'APK.
+Le workflow exécute aussi 32 tests purs Java, construit et vérifie la signature de l'APK.
 Les tests ne simulent pas YouTube : le fonctionnement effectif doit être validé sur appareil.
+
+## Facebook expérimental (0.2.0)
+Activer séparément Ads Lab — Facebook dans Accessibilité. Package com.facebook.katana seulement. Commencer par Diagnostic Reels et publicités, puis tester séparément Ignorer les interruptions, Fermer les bandeaux et Balayer les Reels sponsorisés. Le balayage exige une signature Reels, un marqueur publicitaire et aucun indice d'encart ou ambiguïté ; limité à un geste par classification continue. Les fermetures génériques ne sont cherchées que dans un petit conteneur associé à un marqueur publicitaire ou à un ID de bandeau. Labels FR/EN et indices de classe heuristiques non validés sur appareil. Pas de clic sur CTA, pas de swipe aveugle sur tout le fil, pas de patch/root. La session média Facebook est observée en lecture seule. Pas de texte libre, titre, capture, coordonnées ou identifiant utilisateur dans le journal. YouTube reste inchangé.
+Sources : https://github.com/AB69D/yt-autoskip ; https://github.com/NikLeberg/AdAid ; https://github.com/ByRafaelSystem/FBadsRemoverPro ; https://github.com/cyberlog101238/ReelCount ; https://developer.android.com/reference/android/accessibilityservice/AccessibilityService

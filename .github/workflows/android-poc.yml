@@ -21,12 +21,14 @@ jobs:
           gradle-version: '8.9'
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
       - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
       - name: Test rules
         run: |
           mkdir -p /tmp/rules
-          javac -d /tmp/rules android/app/src/main/java/net/julieng/adslab/Rules.java android/tests/RulesTest.java
+          javac -d /tmp/rules android/app/src/main/java/net/julieng/adslab/Rules.java android/app/src/main/java/net/julieng/adslab/FacebookRules.java android/tests/RulesTest.java
           java -cp /tmp/rules net.julieng.adslab.RulesTest
       - name: Build debug APK
         working-directory: android

@@ -1,0 +1,9 @@
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+ android:description="@string/facebook_access_description"
+ android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
+ android:accessibilityFeedbackType="feedbackGeneric"
+ android:accessibilityFlags="flagReportViewIds"
+ android:packageNames="com.facebook.katana"
+ android:notificationTimeout="120"
+ android:canPerformGestures="true"
+ android:canRetrieveWindowContent="true"/>
